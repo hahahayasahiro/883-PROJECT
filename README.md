@@ -1,6 +1,9 @@
-# SmartCampus working prototype
+# SmartCampus — Group 10 Working Prototype (CSIT883)
 
-CSIT883, GlobalConnect University (fictional). Six connected modules for a progress presentation on 12 November 2026. All accounts, campus policies and records are synthetic.
+> **Final Project Presentation Handoff Package (3 Dec. 2026 · Group 10 #14 · 3 min PPT + 7 min Live Demo · Moodle slides due 13 Dec. 2026)**  
+> PPT designers & live presenters: start at [**`deliverables/final-presentation-handoff/README.md`**](deliverables/final-presentation-handoff/README.md) — includes the 8-slide 3-min PPT brief, 7-min click-by-click demo script, 11 HD `1280×800` screenshots, bilingual CN/EN Q&A defense sheet, and verified **49/49 pytest + 13/13 live DeepSeek** benchmark evidence.
+
+CSIT883, GlobalConnect University (fictional). Six connected modules across Learning Support, Campus Facilities, and Student Services with role-based access (`student`, `student2`, `admin`, `maintenance`). All accounts, campus policies, classes, and records are 100% synthetic.
 
 ## Run on Windows
 
@@ -80,12 +83,11 @@ Learning rules and the 12-credit cap are synthetic. Uploaded files are limited t
 
 Energy is simulated, notifications require a portal refresh, and processing-time statistics cover recorded latest submission cycles only. Voice, trained models, real sensors, OCR, email delivery and per-staff workload assignment remain future work. Daily booking timetable dates are UTC; timestamp display follows the device timezone.
 
-## Presentation package
+## Presentation packages
 
-For the enhanced release, use `deliverables/SmartCampus-enhanced-presentation.pptx`, `SPEAKER_NOTES_ENHANCED.md`, `ENHANCED_GUIDE.md` and `ENHANCED_TEST_REPORT.md`. The deck remains 13 slides, with six speakers at two minutes each and no additional demo slot. Zheyuan owns slides 10–11 on requirements/scope and pre-review. Jun retains integration and Rongkai retains shared AI ownership. Earlier decks and reports remain historical versions. Use the enhanced video for the new workflows; old offline video remains explicitly a fallback-mode recording.
+- **Final Project Presentation (3 Dec. 2026 · 3 min slides + 7 min live demo, Moodle slides due 13 Dec. 2026)**: Use [**`deliverables/final-presentation-handoff/README.md`**](deliverables/final-presentation-handoff/README.md) for the complete handoff package (8-slide PPT brief, 7-min live demo script, 11 HD screenshots, verified 49/49 pytest & 13/13 live DeepSeek benchmark metrics, and CN/EN Q&A defense sheet).
+- **Progress Presentation Archive (12 Nov. 2026)**: `deliverables/SmartCampus-enhanced-presentation.pptx`, `SPEAKER_NOTES_ENHANCED.md`, `ENHANCED_GUIDE.md`, and `ENHANCED_TEST_REPORT.md` remain archived in [`deliverables/README.md`](deliverables/README.md).
 
-Presentation: 12 November 2026 during Tutorial. The group leader submits slides to Moodle by 23:59 on 13 November 2026.
-
-See [the delivery index](deliverables/README.md) for the current deck, notes, demonstration video, bilingual manual and historical versions. Local live DeepSeek sample calls have been verified separately from mock tests. Broader model accuracy, actual spoken timing, installation on a second physical computer and classroom equipment still require team follow-up.
+See [the delivery index](deliverables/README.md) for all current and historical deliverables. Local live DeepSeek sample calls have been verified separately from mock tests (`tools/eval-ai-benchmark.py`). Repository CI checks run without an AI key; a green CI result does not establish live AI availability.
 
 See [the completeness review](deliverables/COMPLETENESS_REVIEW.md) for the distinction between this progress release and later final-course submissions. Repository CI checks run without an AI key; a green CI result does not establish live AI availability.

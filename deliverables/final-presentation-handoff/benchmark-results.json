@@ -1,0 +1,128 @@
+{
+  "ai_configured": true,
+  "ai_model": "deepseek-flash",
+  "total_cases": 13,
+  "passed_cases": 13,
+  "live_ai_cases": 11,
+  "guardrail_cases": 2,
+  "avg_live_ai_latency_ms": 4018,
+  "results": [
+    {
+      "id": "A1",
+      "module": "M1.1 Assistant",
+      "scenario": "Prerequisite query (CS202)",
+      "latency_ms": 2075,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "sources=['K02', 'K03'], cited_K02=True"
+    },
+    {
+      "id": "A2",
+      "module": "M1.1 Assistant",
+      "scenario": "Synonym retrieval + cross-module link (lab booking)",
+      "latency_ms": 2502,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "sources=['K06'], link_facilities=True, cited_K06=True"
+    },
+    {
+      "id": "A3",
+      "module": "M1.1 Assistant",
+      "scenario": "AI privacy & local extraction policy",
+      "latency_ms": 2316,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "sources=['K15'], cited_K15=True"
+    },
+    {
+      "id": "A4",
+      "module": "M1.1 Assistant",
+      "scenario": "Out-of-scope hallucination refusal",
+      "latency_ms": 29,
+      "mode": "no_evidence",
+      "passed": true,
+      "detail": "Correctly refused out-of-scope query without hallucinating"
+    },
+    {
+      "id": "L1",
+      "module": "M1.2 Learning AI",
+      "scenario": "15h Pass-Rescue study plan (Zero PII + Zero Conflict)",
+      "latency_ms": 8912,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "zero_pii=True, no_class_conflict=True, tasks=6"
+    },
+    {
+      "id": "L2",
+      "module": "M1.2 Learning AI",
+      "scenario": "18h Balanced study plan (Hour budget alignment)",
+      "latency_ms": 9682,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "zero_pii=True, allocated_hrs=18.0/18, conflict_free=True"
+    },
+    {
+      "id": "F1",
+      "module": "M2.2 Fault AI",
+      "scenario": "HVAC warm air + water leak classification",
+      "latency_ms": 2530,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "category=hvac, priority=high"
+    },
+    {
+      "id": "F2",
+      "module": "M2.2 Fault AI",
+      "scenario": "IT projector HDMI failure classification",
+      "latency_ms": 2437,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "category=it, priority=high"
+    },
+    {
+      "id": "R1",
+      "module": "M3.1 Extract AI",
+      "scenario": "Local PDF extraction + AI field candidates (S9999)",
+      "latency_ms": 2901,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "extracted_fields=['student_id', 'full_name', 'email', 'purpose', 'certificate_type'], sid=S9999"
+    },
+    {
+      "id": "R2",
+      "module": "M3.1 File Guard",
+      "scenario": "Scan-only PDF safely rejected (HTTP 422)",
+      "latency_ms": 10,
+      "mode": "local_guard",
+      "passed": true,
+      "detail": "HTTP 422 (A PDF page has no extractable text. Scanned or mixed-image documents require OCR and are not supported.)"
+    },
+    {
+      "id": "R3",
+      "module": "M3.1 Pre-review AI",
+      "scenario": "Transcript ID conflict caught (S9999 vs S1001)",
+      "latency_ms": 3299,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "issues=2, caught_S9999=True, checks=6"
+    },
+    {
+      "id": "R4",
+      "module": "M3.1 Pre-review AI",
+      "scenario": "Clean transcript passes with 0 issues",
+      "latency_ms": 3295,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "issues=0, checks=5"
+    },
+    {
+      "id": "R5",
+      "module": "M3.1 Pre-review AI",
+      "scenario": "Clean enrolment certificate passes with 0 issues",
+      "latency_ms": 4247,
+      "mode": "live_ai",
+      "passed": true,
+      "detail": "issues=0, checks=6"
+    }
+  ]
+}

@@ -1,8 +1,29 @@
 # Current delivery index / 当前交付索引
 
-Use the enhanced release below for the 12 November 2026 progress presentation. Older files remain historical references; do not mix their statuses or screenshots into the current talk.
+## Final Project Presentation (3 Dec. 2026) / 期末最终汇报交接包（12月3日）
 
-11月12日进度汇报使用下列增强版材料。保留的早期版本仅供追溯，不能代替当前验证状态。
+For the **3 Dec. 2026 Final Project Presentation** (**3 min PPT + 7 min live demo**, Moodle slides due **13 Dec. 2026**, Group 10 is **#14**), use the dedicated handoff folder: **[`final-presentation-handoff/README.md`](final-presentation-handoff/README.md)**.
+
+12月3日期末最终汇报（3分钟PPT + 7分钟现场系统演示，12月13日前在Moodle提交PPT）请直接使用正式交接包：**[`final-presentation-handoff/README.md`](final-presentation-handoff/README.md)**。
+
+| Purpose / 用途 | Current file / 当前文件 |
+| --- | --- |
+| Handoff index & 1-min Windows setup / 交接总索引与一键部署 | [Final handoff README](final-presentation-handoff/README.md) |
+| 8-slide / 3-min PPT blueprint / 3分钟8页PPT设计蓝图 | [PPT slide brief](final-presentation-handoff/01_PPT_SLIDE_BRIEF_3MIN.md) |
+| 7-min live demo script + Plan B / 7分钟现场演示逐字稿与离线预案 | [Live demo script](final-presentation-handoff/02_LIVE_DEMO_SCRIPT_7MIN.md) |
+| Verified 49/49 pytest + 13/13 live AI metrics / 实测工程与AI基准报告 | [AI benchmark & metrics](final-presentation-handoff/03_AI_BENCHMARK_AND_ENGINEERING_METRICS.md) |
+| Top 10 Q&A defense sheet (CN/EN) / 教授高频10问中英文答辩稿 | [Q&A defense sheet](final-presentation-handoff/04_QA_DEFENSE_SHEET_CN_EN.md) |
+| 11 HD 1280×800 UI screenshots / 11张高清定版界面截图 | [Final screenshots](final-presentation-handoff/screenshots/) |
+| Raw live DeepSeek benchmark JSON / 实测原始基准数据 | [benchmark-results.json](final-presentation-handoff/benchmark-results.json) |
+| Synthetic TXT & PDF test files / 虚构TXT与PDF演示样本 | [Sample materials](sample-materials/) |
+
+---
+
+## Progress Presentation Archive (12 Nov. 2026) / 11月12日进度汇报归档
+
+The enhanced release below documents the 12 November 2026 progress presentation. Older files remain historical references; do not mix earlier statuses or screenshots into the final presentation.
+
+11月12日进度汇报材料归档如下，仅供追溯，最终汇报请以 `final-presentation-handoff/` 为准。
 
 | Purpose / 用途 | Current file / 当前文件 |
 | --- | --- |

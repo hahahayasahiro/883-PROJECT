@@ -1,0 +1,13 @@
+Applicant Details:
+Student ID: S9999
+Full name: Alex Morgan
+Email: student@gcu.example
+
+Certificate Details:
+Certificate Type: Enrolment Verification Letter
+Addressed To: Department of Home Affairs
+Purpose: Student visa renewal and full-time enrolment verification
+
+Supporting Statement:
+I require an official Enrolment Verification Letter confirming full-time enrolment in 2026-2027.
+Please address the letter to the Department of Home Affairs for my student visa renewal.

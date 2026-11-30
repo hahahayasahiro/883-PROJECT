@@ -1,4 +1,170 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg"><title>SmartCampus · GCU</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/enhancements.css"><script type="module" src="/app.js"></script></head>
-<body><div id="login" class="login-layout"><div class="login-story"><span class="wordmark">GCU / SMARTCAMPUS</span><p class="eyebrow">A CONNECTED CAMPUS</p><h1>A better day<br>on campus.</h1><p>Learning support, campus spaces and student services.<br>One place to get things done.</p><div class="story-footer">CSIT883 · Working prototype · All data is fictional</div></div><section class="login-form"><p class="eyebrow">WELCOME BACK</p><h2>Sign in to your campus</h2><p class="muted">Choose a demonstration account to explore.</p><form id="signin"><label>Username<input name="username" value="student" autocomplete="username" required></label><label>Password<input name="password" type="password" value="Campus2026!" autocomplete="current-password" required></label><button>Sign in <span>↗</span></button></form><p id="login-error" class="error" role="alert"></p><details open><summary>Demonstration accounts</summary><p>student / student2 · Student<br>admin · Administrative staff<br>maintenance · Maintenance staff</p><p>All passwords: <code>Campus2026!</code></p></details></section></div>
-<div id="shell" hidden><aside><a class="brand" href="#home">SmartCampus<span>GLOBALCONNECT UNIVERSITY</span></a><div class="nav-label">YOUR WORKSPACE</div><nav id="nav"><a href="#home">Overview</a><a href="#assistant">01 &nbsp; Study assistant</a><a href="#learning">02 &nbsp; Learning path</a><a href="#facilities">03 &nbsp; Spaces & bookings</a><a href="#maintenance">04 &nbsp; Energy & maintenance</a><a href="#reviews">05 &nbsp; Document pre-review</a><a href="#applications">06 &nbsp; Service portal</a></nav><div class="aside-bottom"><span class="status-dot"></span> Local demonstration<br><small>Synthetic campus data</small><button id="logout" class="ghost">Sign out</button></div></aside><div class="workspace"><header><span>GCU / Student experience</span><div id="identity"></div></header><main id="content" tabindex="-1"></main><footer>SmartCampus prototype · AI output is advisory · Fictional university data</footer></div></div><div id="toast" role="status" aria-live="polite" hidden></div></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <title>My SmartCampus · GlobalConnect University</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhancements.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="login" class="login-layout">
+    <div class="login-story">
+      <div class="masthead-brand login-brand">
+        <svg class="crest-svg" viewBox="0 0 28 32" aria-hidden="true">
+          <path d="M14 2L3 6v9c0 7.2 4.6 12.8 11 15 6.4-2.2 11-7.8 11-15V6L14 2z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 14h10M14 9v12" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="uni-code">GCU</span>
+        <span class="uni-service">SmartCampus Online Services</span>
+      </div>
+      <p class="eyebrow">GLOBALCONNECT UNIVERSITY</p>
+      <h1>My SmartCampus</h1>
+      <p>Learning support, campus spaces, and student administrative services — unified behind one grounded AI core.</p>
+      <div class="story-footer">CSIT883 System Analysis &amp; Project Management · Working Prototype · Fictional Data</div>
+    </div>
+
+    <section class="login-form">
+      <p class="eyebrow">CAMPUS SIGN IN</p>
+      <h2>Sign in to SmartCampus</h2>
+      <p class="muted">Select a demonstration role below or sign in with demo credentials.</p>
+
+      <div class="quick-roles">
+        <div class="role-chips">
+          <button type="button" class="small secondary role-chip" data-user="student">Student · Alex</button>
+          <button type="button" class="small secondary role-chip" data-user="student2">Student 2 · Jamie</button>
+          <button type="button" class="small secondary role-chip" data-user="admin">Admin · Taylor</button>
+          <button type="button" class="small secondary role-chip" data-user="maintenance">Maintenance · Sam</button>
+        </div>
+      </div>
+
+      <form id="signin" class="mt-16">
+        <label>
+          Username
+          <input name="username" value="student" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" value="Campus2026!" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Sign in <span>↗</span></button>
+      </form>
+
+      <p id="login-error" class="error" role="alert"></p>
+
+      <details>
+        <summary>Demonstration accounts</summary>
+        <p>student / student2 · Student<br>admin · Administrative staff<br>maintenance · Maintenance staff</p>
+        <p>Password for all demo accounts: <code>Campus2026!</code></p>
+      </details>
+    </section>
+  </div>
+
+  <div id="shell" hidden>
+    <header class="masthead">
+      <a class="masthead-brand" href="#home">
+        <svg class="crest-svg" viewBox="0 0 28 32" aria-hidden="true">
+          <path d="M14 2L3 6v9c0 7.2 4.6 12.8 11 15 6.4-2.2 11-7.8 11-15V6L14 2z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 14h10M14 9v12" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="uni-code">GCU</span>
+        <span class="uni-service">SmartCampus Online Services</span>
+      </a>
+
+      <div class="header-right">
+        <div id="ai-status" class="ai-pill"><span class="status-dot"></span> Live AI</div>
+        <div class="role-switcher">
+          <label for="demo-role-switch" class="sr-only">Switch demo role</label>
+          <select id="demo-role-switch" title="Quick switch demo account">
+            <option value="student">Alex Morgan · Student</option>
+            <option value="student2">Jamie Chen · Student</option>
+            <option value="admin">Taylor Reed · Admin</option>
+            <option value="maintenance">Sam Patel · Maintenance</option>
+          </select>
+        </div>
+        <button id="logout" type="button" class="masthead-signout">Sign out</button>
+      </div>
+    </header>
+
+    <div class="sols-body">
+      <aside class="sols-sidebar">
+        <div class="sidebar-title">My SmartCampus</div>
+        <div class="sidebar-tools">
+          <button type="button" id="toggle-all-groups" class="expand-btn">
+            <span>Collapse All</span>
+            <span class="expand-box" id="expand-icon">−</span>
+          </button>
+          <button type="button" id="active-alerts-summary" class="sidebar-alert-trigger" hidden></button>
+        </div>
+
+        <nav id="nav">
+          <a href="#home" data-page="home" class="nav-home">
+            <span class="nav-link-text">SmartCampus Home</span>
+            <svg class="nav-home-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 9.5L10 3.5l7 6V17h-4.5v-4.5h-5V17H3V9.5z" fill="currentColor"/>
+            </svg>
+          </a>
+
+          <div class="nav-group open" data-group="learning">
+            <button type="button" class="nav-group-toggle">
+              <span>Learning Support</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="nav-group-items">
+              <a href="#assistant" data-page="assistant">Study Assistant (AI)</a>
+              <a href="#learning" data-page="learning">Learning Path &amp; Risk</a>
+            </div>
+          </div>
+
+          <div class="nav-group open" data-group="facilities">
+            <button type="button" class="nav-group-toggle">
+              <span>Campus Facilities</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="nav-group-items">
+              <a href="#facilities" data-page="facilities">Room Matrix &amp; Booking</a>
+              <a href="#maintenance" data-page="maintenance">Energy &amp; Maintenance</a>
+            </div>
+          </div>
+
+          <div class="nav-group open" data-group="services">
+            <button type="button" class="nav-group-toggle">
+              <span>Student Services</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="nav-group-items">
+              <a href="#reviews" data-page="reviews">Document Pre-review (AI)</a>
+              <a href="#applications" data-page="applications">Service Portal &amp; Mail</a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="aside-footnote">
+          <div id="workspace-label">GCU / Student experience</div>
+          <small id="identity"></small>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <main id="content" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <footer class="sols-footer">
+      <div class="footer-links">
+        <a href="#home">SmartCampus Home</a>
+        <span>|</span>
+        <a href="#assistant">AI Help Desk</a>
+        <span>|</span>
+        <a href="#applications">CampusMail</a>
+      </div>
+      <div>GlobalConnect University (Fictional CSIT883 Prototype) · AI output is advisory · Synthetic Campus Data</div>
+    </footer>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

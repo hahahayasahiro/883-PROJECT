@@ -1,0 +1,15 @@
+Applicant Details:
+Student ID: S1001
+Full name: Alex Morgan
+Email: student@gcu.example
+
+Request Details:
+Document Type: Official Academic Transcript
+Transcript Scope: All completed sessions
+Delivery Format: Verified Digital PDF
+Purpose: Summer internship application at GlobalConnect AI Lab
+
+Supporting Statement:
+I am applying for the 2027 Summer Software Engineering Internship at GlobalConnect AI Lab.
+Please issue my official academic transcript covering CS101, MA101, and PM101.
+Signed: Alex Morgan (Student ID S1001)

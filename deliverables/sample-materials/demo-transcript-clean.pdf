@@ -1,0 +1,93 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 595 842 ]
+/Parent 2 0 R
+/Contents 7 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+7 0 obj
+<<
+/Length 1318
+>>
+stream
+0.11 0.14 0.17 rg 0 770 595 72 re f
+0.77 0.07 0.19 rg 0 766 595 4 re f
+BT 1 1 1 rg /F2 16 Tf 48 804 Td (GlobalConnect University - Transcript Request) Tj ET
+BT 0.82 0.89 0.92 rg /F1 10 Tf 48 784 Td (Supporting Statement \(Verified Student ID Match\)) Tj ET
+0.11 0.17 0.21 rg
+BT /F2 12 Tf 48 724 Td (Applicant Details:) Tj ET
+BT /F1 11 Tf 48 706 Td (Student ID: S1001) Tj ET
+BT /F1 11 Tf 48 688 Td (Full name: Alex Morgan) Tj ET
+BT /F1 11 Tf 48 670 Td (Email: student@gcu.example) Tj ET
+BT /F2 12 Tf 48 640 Td (Request Details:) Tj ET
+BT /F1 11 Tf 48 622 Td (Document Type: Official Academic Transcript) Tj ET
+BT /F1 11 Tf 48 604 Td (Transcript Scope: All completed sessions) Tj ET
+BT /F1 11 Tf 48 586 Td (Delivery Format: Verified Digital PDF) Tj ET
+BT /F1 11 Tf 48 568 Td (Purpose: Summer internship application at GlobalConnect AI Lab) Tj ET
+BT /F2 12 Tf 48 538 Td (Supporting Statement:) Tj ET
+BT /F1 11 Tf 48 520 Td (I am applying for the 2027 Summer Software Engineering Internship at GlobalConnect AI Lab.) Tj ET
+BT /F1 11 Tf 48 502 Td (Please issue my official academic transcript covering CS101, MA101, and PM101.) Tj ET
+BT /F1 11 Tf 48 484 Td (Signed: Alex Morgan \(Student ID S1001\)) Tj ET
+0.45 0.52 0.56 rg BT /F1 9 Tf 48 48 Td (GlobalConnect University - Fictional CSIT883 Prototype Sample Document) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000113 00000 n 
+0000000162 00000 n 
+0000000304 00000 n 
+0000000374 00000 n 
+0000000449 00000 n 
+trailer
+<<
+/Size 8
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+1819
+%%EOF

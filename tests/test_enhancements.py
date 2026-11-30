@@ -219,3 +219,328 @@ def test_invalid_structured_ai_and_stale_review(client,monkeypatch):
         return None
     monkeypatch.setattr(ai,'structured',racing)
     assert client.post('/api/reviews',json={'application_id':aid}).status_code==409
+
+
+def test_overview_dashboard_by_role(client):
+    assert client.get('/api/overview').status_code == 401
+    login(client, 'student')
+    st = client.get('/api/overview').json()
+    assert st['role'] == 'student'
+    assert st['stats']['risk_count'] >= 1
+    assert any(h['page'] == 'learning' for h in st['highlights'])
+
+    login(client, 'admin')
+    ad = client.get('/api/overview').json()
+    assert ad['role'] == 'admin'
+    assert ad['stats']['pending_applications'] >= 1
+
+    login(client, 'maintenance')
+    mt = client.get('/api/overview').json()
+    assert mt['role'] == 'maintenance'
+    assert mt['stats']['open_tickets'] >= 1
+
+
+def test_assistant_synonym_retrieval_and_out_of_scope(client):
+    login(client)
+    lab = client.post('/api/assistant', json={'question': 'How do I reserve a lab?'}).json()
+    assert lab['mode'] == 'retrieval_only'
+    assert any(s['id'] == 'K06' for s in lab['sources'])
+    assert any(l['page'] == 'facilities' for l in lab['links'])
+
+    hours = client.post('/api/assistant', json={'question': 'What are the library hours?'}).json()
+    assert any(s['id'] == 'K07' for s in hours['sources'])
+
+    privacy = client.post('/api/assistant', json={'question': 'How does AI privacy work?'}).json()
+    assert any(s['id'] == 'K15' for s in privacy['sources'])
+
+    unrelated = client.post('/api/assistant', json={'question': 'Who won the football world cup?'}).json()
+    assert unrelated['mode'] == 'no_evidence'
+
+
+def test_maintenance_cost_cannot_overwrite_downwards(client):
+    login(client)
+    tid = client.post('/api/facilities/faults', json={'room_id': 2, 'description': 'Broken screen'}).json()['id']
+    login(client, 'maintenance')
+    assert client.patch(f'/api/maintenance/tickets/{tid}', json={'status': 'in_progress'}).status_code == 200
+    assert client.post(f'/api/maintenance/tickets/{tid}/logs', json={'note': 'Part replaced', 'cost': 40}).status_code == 200
+    assert client.patch(f'/api/maintenance/tickets/{tid}', json={'cost': 10, 'note': 'Invalid lower cost'}).status_code == 422
+    assert client.patch(f'/api/maintenance/tickets/{tid}', json={'status': 'completed', 'note': 'Done'}).status_code == 200
+    logs = client.get(f'/api/maintenance/tickets/{tid}/logs').json()
+    assert all(entry['cost'] >= 0 for entry in logs)
+
+
+def test_review_evidence_normalization_and_kind_awareness(client, monkeypatch):
+    login(client)
+    body = valid_body('Student ID:  S9999\r\nFull name: Alex Morgan\r\nPurpose: Internship')
+    aid = client.post('/api/applications', json=body).json()['id']
+    seen_payload = {}
+
+    async def mocked_review(system, data, model):
+        seen_payload.update(data)
+        return model.model_validate({
+            'summary': 'Student ID mismatch found.',
+            'checks': [
+                {
+                    'label': 'ID mismatch',
+                    'status': 'fail',
+                    'evidence': '"Student ID: S9999"',
+                    'suggestion': 'Change S9999 to S1001.',
+                },
+                {
+                    'label': 'Fabricated issue',
+                    'status': 'warning',
+                    'evidence': 'totally invented excerpt not anywhere',
+                    'suggestion': 'Should be dropped.',
+                },
+            ],
+        })
+
+    monkeypatch.setattr(ai, 'structured', mocked_review)
+    res = client.post('/api/reviews', json={'application_id': aid}).json()
+    assert seen_payload['kind'] == 'transcript'
+    assert 'certificate_type' not in seen_payload['required_fields']
+    assert res['mode'] == 'live_ai'
+    ai_labels = [c['label'] for c in res['checks'] if c['source'] == 'ai']
+    assert ai_labels == ['ID mismatch']
+
+
+def test_applications_analytics_metrics(client):
+    login(client)
+    aid = client.post('/api/applications', json=valid_body()).json()['id']
+    assert client.post(f'/api/applications/{aid}/submit').status_code == 200
+    login(client, 'admin')
+    assert client.patch(f'/api/applications/{aid}/decision', json={'status': 'approved', 'note': 'Verified'}).status_code == 200
+    listing = client.get('/api/applications').json()
+    assert listing['analytics']['total'] >= 2
+    assert listing['analytics']['by_kind']['transcript'] >= 2
+    assert listing['analytics']['approval_rate'] == 100.0
+
+
+def test_rolling_energy_refresh_updates_stale_dates(client):
+    with connect() as db:
+        db.execute("UPDATE energy_readings SET day = '2025-01-01' WHERE day = (SELECT max(day) FROM energy_readings)")
+    initialize()
+    with connect() as db:
+        count = db.execute('SELECT count(*) FROM energy_readings').fetchone()[0]
+        max_day = db.execute('SELECT max(day) FROM energy_readings').fetchone()[0]
+    assert count == 8 * 7 * 6
+    assert max_day == datetime.now().date().isoformat()
+
+
+def test_learning_risk_scorecard_and_study_plan_privacy(client, monkeypatch):
+    login(client)
+    data = client.get('/api/learning').json()
+    profile = data['risk_profile']
+    assert profile['overall_level'] == 'high'
+    assert profile['overall_score'] >= 50
+    by_code = {c['course_code']: c for c in profile['courses']}
+    assert by_code['MA101']['level'] == 'high'
+    assert by_code['CS101']['level'] == 'low'
+
+    # Offline fallback produces structured rule-based tasks
+    fallback = client.post('/api/learning/study-plan', json={'term': '2027 Semester 1'}).json()
+    assert fallback['mode'] == 'rules_only'
+    assert 'MA101' in fallback['focus_courses']
+    assert 3 <= len(fallback['weekly_tasks']) <= 5
+
+    # Mocked AI verifies zero PII is sent in payload
+    captured = {}
+
+    async def fake_plan(system, payload, model):
+        captured.update(payload)
+        return model.model_validate({
+            'summary': 'Focus on MA101 recovery and CS102 preparation.',
+            'focus_courses': ['MA101', 'CS102'],
+            'weekly_tasks': [
+                {'day_slot': 'Mon 18:00', 'course': 'MA101', 'task': 'Review calculus problem sets.', 'duration_mins': 60},
+                {'day_slot': 'Wed 16:00', 'course': 'MA101', 'task': 'Meet tutor on missed lectures.', 'duration_mins': 45},
+                {'day_slot': 'Fri 10:00', 'course': 'CS102', 'task': 'Practice recursion and lists.', 'duration_mins': 60},
+            ],
+        })
+
+    monkeypatch.setattr(ai, 'structured', fake_plan)
+    live = client.post('/api/learning/study-plan', json={'term': '2027 Semester 1'}).json()
+    assert live['mode'] == 'live_ai'
+    serialized = json.dumps(captured)
+    assert 'Alex Morgan' not in serialized
+    assert 'S1001' not in serialized
+    assert 'student@gcu.example' not in serialized
+
+
+def test_maintenance_eco_insights_and_equipment_risk(client):
+    login(client)
+    client.post('/api/facilities/faults', json={'room_id': 3, 'description': 'Second projector fault', 'category': 'it', 'priority': 'high'})
+    login(client, 'maintenance')
+    res = client.get('/api/maintenance').json()
+    insights = res['energy_insights']
+    assert insights['baseline_kwh'] > insights['eco_kwh']
+    assert insights['estimated_saving_pct'] > 0
+    assert all('eco_kwh' in pt and 'anomaly' in pt for pt in res['energy'])
+    risk_rooms = res['equipment_risk']['rooms']
+    assert len(risk_rooms) >= 1
+    assert risk_rooms[0]['room_id'] == 3
+    assert risk_rooms[0]['risk_score'] >= 50
+
+
+def test_learning_roadmap_and_downstream_blocking(client):
+    login(client)
+    data = client.get('/api/learning').json()
+    roadmap = data['roadmap']
+    assert len(roadmap) == 4
+    stage_codes = [{c['code'] for c in stage['courses']} for stage in roadmap]
+    assert 'CS101' in stage_codes[0]  # Completed
+    assert 'CS102' in stage_codes[1] and 'MA101' in stage_codes[1]  # Ready / Retake
+    assert 'CS202' in stage_codes[2] and 'ST201' in stage_codes[2]  # Unlocks Next
+    assert 'CS301' in stage_codes[3]  # Advanced Track
+
+    by_code = {c['course_code']: c for c in data['risk_profile']['courses']}
+    assert any('ST201' in b for b in by_code['MA101']['blocks'])
+
+    plan = client.post('/api/learning/study-plan', json={'term': '2027 Semester 1'}).json()
+    payload_str = json.dumps(plan['pseudonymised_payload'])
+    assert 'Alex Morgan' not in payload_str
+    assert 'S1001' not in payload_str
+    assert 'student@gcu.example' not in payload_str
+
+
+def test_learning_assessment_breakdown_and_tf_hurdle(client):
+    login(client)
+    data = client.get('/api/learning').json()
+    by_code = {c['course_code']: c for c in data['risk_profile']['courses']}
+
+    # MA101 (Week 7 Quiz 45%, 68% attendance): 9.0/20 pts banked, 80% remaining, needs 41.0/80 + overdue Moodle labs
+    ma = by_code['MA101']
+    assert ma['completed_weight'] == 20
+    assert ma['remaining_weight'] == 80
+    assert ma['earned_so_far'] == 9.0
+    assert ma['remaining_points_needed'] == 41.0
+    assert ma['labs_missing'] >= 2
+    assert ma['tf_risk'] == 'high'
+    assert len(ma['assessments']) == 4
+    assert ma['assessments'][2]['score_display'] == 'In Progress'
+
+    # PM101 (Week 7 Quiz 65%, 83% attendance): 13.0/20 pts banked, needs 37.0/80 pts, 1 overdue lab
+    pm = by_code['PM101']
+    assert pm['earned_so_far'] == 13.0
+    assert pm['remaining_points_needed'] == 37.0
+    assert pm['labs_missing'] == 1
+
+    # CS101 (Week 7 Quiz 78%, 90% attendance): 15.6/20 pts banked, 8/8 labs submitted, clear of TF risk
+    cs = by_code['CS101']
+    assert cs['earned_so_far'] == 15.6
+    assert cs['remaining_points_needed'] == 34.4
+    assert cs['labs_submitted'] == 8
+    assert cs['labs_missing'] == 0
+    assert cs['tf_risk'] == 'clear'
+
+    # Academic policies included
+    assert '40%' in data['academic_policies']['tf_policy']
+    assert '5%' in data['academic_policies']['late_penalty']
+
+
+def test_learning_degree_curriculum_audit_single_and_dual(client):
+    # Alex Morgan (S1001) is institutionally enrolled in AI Dual Degree (3 Years)
+    login(client, 'student')
+    assert client.put('/api/learning/preferences', json={'interest': 'management', 'goal': 'SE electives'}).status_code == 200
+    alex = client.get('/api/learning').json()['degree_audit']
+    assert alex['major_key'] == 'ai'
+    assert alex['degree_mode'] == 'dual'
+    assert len(alex['dual_requirements']) == 3
+    assert alex['graduation_status'] == 'delay_risk'
+    assert 'MA101' in alex['core_at_risk']
+    assert any('ST201' in b for b in alex['blocked_core_courses'])
+
+    # Jamie Chen (S1002) is institutionally enrolled in Computer Science Single Degree (2 Years)
+    login(client, 'student2')
+    jamie = client.get('/api/learning').json()['degree_audit']
+    assert jamie['major_key'] == 'computing'
+    assert jamie['degree_mode'] == 'single'
+    assert jamie['dual_requirements'] == []
+    assert jamie['graduation_status'] == 'on_track'
+    assert jamie['core_at_risk'] == []
+
+
+def test_learning_rich_ai_study_advisor(client):
+    login(client, 'student')
+    res = client.post(
+        '/api/learning/study-plan',
+        json={'term': '2027 Semester 1', 'weekly_hours': 18, 'strategy': 'pass_rescue'},
+    ).json()
+    assert res['weekly_hours'] == 18
+    assert res['strategy'] == 'pass_rescue'
+    assert len(res['priority_diagnosis']) >= 2
+    assert len(res['course_strategies']) == 3
+    assert abs(sum(s['allocated_hours'] for s in res['course_strategies']) - 18.0) < 0.01
+    assert res['course_strategies'][0]['course_code'] == 'MA101'
+    assert res['course_strategies'][0]['priority'] == 'urgent'
+    assert all(t.get('deliverable') and t.get('category') for t in res['weekly_tasks'])
+    assert res['milestone_check']
+    payload_str = json.dumps(res['pseudonymised_payload'])
+    assert 'Alex Morgan' not in payload_str and 'S1001' not in payload_str
+
+
+def test_learning_timetable_and_conflict_free_ai_guard(client, monkeypatch):
+    login(client, 'student')
+    tt = client.get('/api/learning').json()['timetable']
+    occupied = {(c['day'], c['period']) for c in tt['fixed_classes']}
+    assert ('Mon', 'evening') in occupied  # MA101 Lecture + Tutorial
+    assert ('Tue', 'evening') in occupied  # GC101 Dual-Degree Core
+
+    # Simulate an AI that tries to schedule colliding slots -> backend guardrail must stagger them into free windows
+    async def colliding_ai(system, payload, model):
+        return model.model_validate({
+            'summary': 'Test colliding slots get staggered automatically.',
+            'focus_courses': ['MA101', 'PM101', 'CS101'],
+            'weekly_tasks': [
+                {'day': 'Mon', 'period': 'evening', 'day_slot': 'Mon 19:00-20:30', 'course': 'MA101', 'category': 'tf_rescue', 'task': 'Clear overdue labs 1-2.', 'deliverable': 'Upload labs', 'duration_mins': 90},
+                {'day': 'Tue', 'period': 'evening', 'day_slot': 'Tue 19:00-20:30', 'course': 'PM101', 'category': 'project', 'task': 'Draft project plan.', 'deliverable': 'Plan doc', 'duration_mins': 90},
+                {'day': 'Wed', 'period': 'morning', 'day_slot': 'Wed 10:30-11:30', 'course': 'CS101', 'category': 'review', 'task': 'Review lecture notes.', 'deliverable': 'Summary', 'duration_mins': 60},
+            ],
+        })
+
+    monkeypatch.setattr(ai, 'structured', colliding_ai)
+    res = client.post('/api/learning/study-plan', json={'term': '2027 Semester 1', 'weekly_hours': 15}).json()
+    assert res['mode'] == 'live_ai'
+    assert res['conflict_free_verified'] is True
+    slots = [(t['day'], t['period']) for t in res['weekly_tasks']]
+    assert len(set(slots)) == len(slots)  # No duplicate study slots
+    assert all(slot not in occupied for slot in slots)  # Zero fixed-class collisions
+
+
+def test_notifications_mark_all_read(client):
+    login(client, 'student')
+    aid = draft(client)
+    assert client.post('/api/reviews', json={'application_id': aid}).status_code == 200
+    assert client.post(f'/api/applications/{aid}/submit').status_code == 200
+    login(client, 'admin')
+    assert client.patch(f'/api/applications/{aid}/decision', json={'status': 'returned', 'note': 'Fix ID'}).status_code == 200
+    login(client, 'student')
+    assert client.get('/api/applications').json()['unread'] >= 1
+    res = client.post('/api/applications/notifications/read-all')
+    assert res.status_code == 200 and res.json()['cleared'] >= 1
+    assert client.get('/api/applications').json()['unread'] == 0
+
+
+def test_overview_returns_actionable_badges_by_role(client):
+    # Student: learning early warning badge with reason + how_to_clear
+    login(client, 'student')
+    st = client.get('/api/overview').json()
+    assert 'learning' in st['badges']
+    assert st['badges']['learning']['count'] >= 1
+    assert 'MA101' in st['badges']['learning']['title']
+    assert st['badges']['learning']['how_to_clear']
+    assert st['badges']['learning']['dismissible'] is True
+
+    # Admin: pending applications badge + active repairs badge
+    login(client, 'admin')
+    ad = client.get('/api/overview').json()
+    assert 'applications' in ad['badges']
+    assert ad['badges']['applications']['kind'] == 'queue'
+    assert ad['badges']['applications']['how_to_clear']
+
+    # Maintenance: open tickets badge
+    login(client, 'maintenance')
+    mt = client.get('/api/overview').json()
+    assert 'maintenance' in mt['badges']
+    assert mt['badges']['maintenance']['count'] >= 1
+    assert mt['badges']['maintenance']['how_to_clear']
